@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egurrola Summer Camp - Move & Say</title>
+    <!-- Import radosnych, nowoczesnych czcionek Google (Poppins i Lilita One) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome dla nowoczesnych ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* Całkowicie przezroczyste tło body, aby prezentacja idealnie nakładała się na plażę w Canwie */
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        /* Kontener slajdów - elastyczny i responsywny, dopasowujący się do ramki Canwy */
+        .slide-container {
+            width: 95vw;
+            max-width: 1200px;
+            height: 85vh;
+            max-height: 700px;
+            /* Półprzezroczyste tło z efektem rozmycia szkła (glassmorphism) */
+            background: rgba(24, 10, 53, 0.75); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 4px solid #ff5e1f; /* Pomarańczowa ramka Egurrola */
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: none; /* Ukryte domyślnie, przełączane przez JS */
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Klasa aktywnego slajdu */
+        .slide-container.active {
+            display: flex;
+        }
+
+        /* Spójna, dziecięca typografia */
+        h1, h2, h3 {
+            font-family: 'Lilita One', sans-serif;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            color: #ffffff;
+            text-shadow: 0 6px 0 #ff5e1f, 0 12px 25px rgba(255, 94, 31, 0.5);
+            line-height: 1.1;
+        }
+
+        .slide-title {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            color: #ffffff;
+            text-shadow: 0 4px 0 #ff5e1f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            color: #00f2fe;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-align: center;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        p.description {
+            color: #e2e8f0;
+            font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+            line-height: 1.5;
+            text-align: center;
+            max-width: 700px;
+            margin: 15px auto 0 auto;
+        }
+
+        /* Stylizacja dolnego paska nawigacji */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-top: 15px;
+            background: rgba(13, 6, 48, 0.6);
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-sizing: border-box;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(90deg, #ff5e1f, #ff9800);
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            font-family: 'Lilita One', sans-serif;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(255, 94, 31, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(255, 94, 31, 0.6);
+        }
+        
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .slide-indicator {
+            color: #a394e0;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .branding-camp {
+            background-color: #ff5e1f;
+            color: #fff;
+            font-family: 'Lilita One', sans-serif;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        /* SLAJD 2: Siatka rozgrzewki (Dwie kolumny) */
+        .warmup-container {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            margin: 15px 0;
+            min-height: 0;
+        }
+
+        .warmup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .warmup-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.2s;
+        }
+
+        .warmup-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #00f2fe;
+        }
+
+        .warmup-emoji {
+            font-size: 2rem;
+        }
+
+        .warmup-text-en {
+            font-family: 'Lilita One', sans-serif;
+            font-size: 1.15rem;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .warmup-text-pl {
+            font-size: 0.8rem;
+            color: #ff9800;
+            font-weight: 600;
+            margin: 2px 0 0 0;
+        }
+
+        .warmup-illustration {
+            width: 100%;
+            height: 100%;
+            max-height: 250px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid #ff9800;
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.2);
+        }
+
+        .warmup-illustration img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* SLAJD 3: Gra planszowa */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .game-stats {
+            background: rgba(0, 242, 254, 0.1);
+            border: 2px solid #00f2fe;
+            color: #00f2fe;
+            font-family: 'Lilita One', sans-serif;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        /* Przycisk Reset */
+        .reset-btn {
+            background: linear-gradient(135deg, #2196F3, #00bcd4);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-family: 'Lilita One', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .reset-btn i {
+            transition: transform 0.6s ease;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.6);
+        }
+
+        .reset-btn:hover i {
+            transform: rotate(360deg);
+        }
+
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Siatka kart */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            flex-grow: 1;
+            margin-bottom: 15px;
+            perspective: 1000px;
+        }
+
+        /* 3D Karta */
+        .card {
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            height: 100%;
+            min-height: 180px;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .card:hover .card-inner:not(.flipped) {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 22px rgba(255, 94, 31, 0.4);
+        }
+
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Przód i Tył karty */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            padding: 12px;
+        }
+
+        /* Przód karty */
+        .card-front {
+            background: linear-gradient(135deg, #231249 0%, #150a2e 100%);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            color: #ff5e1f;
+        }
+
+        .card-front i {
+            font-size: 3rem;
+            color: #ff9800;
+            text-shadow: 0 0 12px rgba(255, 152, 0, 0.5);
+            animation: pulseQuestion 1.5s infinite alternate;
+        }
+
+        .card-front span {
+            font-size: 0.8rem;
+            color: #8e82bd;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tył karty (Pytanie + Quiz) */
+        .card-back {
+            background: #ffffff;
+            border: 3px solid #ff9800;
+            transform: rotateY(180deg);
+            color: #180a35;
+            justify-content: space-between;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .card-back.correct-bg {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .card-back .emoji-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .card-back .emoji {
+            font-size: 2rem;
+            animation: floatEmoji 1.5s infinite alternate;
+        }
+
+        .card-back .word-en {
+            font-family: 'Lilita One', sans-serif;
+            font-size: 1.2rem;
+            color: #180a35;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .quiz-btn {
+            width: 100%;
+            background: #f3e8ff;
+            border: 2px solid #d8b4fe;
+            color: #180a35;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quiz-btn:hover:not(:disabled) {
+            background: #e9d5ff;
+            border-color: #a855f7;
+            transform: scale(1.02);
+        }
+
+        .quiz-btn:disabled {
+            cursor: default;
+        }
+
+        .quiz-btn.correct {
+            background: #4CAF50 !important;
+            border-color: #45a049 !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .quiz-btn.wrong {
+            background: #f44336 !important;
+            border-color: #da190b !important;
+            color: white !important;
+            animation: shake 0.3s;
+        }
+
+        .quiz-btn.faded {
+            opacity: 0.6;
+        }
+
+        /* SLAJD 4: Sukces */
+        .success-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .stars-container {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .star-icon {
+            font-size: 3.5rem;
+            color: #ff9800;
+            text-shadow: 0 0 20px rgba(255, 152, 0, 0.6);
+            animation: bounceStar 1s infinite alternate;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes shufflePulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.92); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shuffling-animation {
+            animation: shufflePulse 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulseQuestion {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes floatEmoji {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+
+        @keyframes bounceStar {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-8px) scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .warmup-container { grid-template-columns: 1fr; }
+            .warmup-illustration { display: none; }
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .card { min-height: 160px; }
+            .card-back .emoji { font-size: 1.6rem; }
+            .card-back .word-en { font-size: 1rem; }
+            .quiz-btn { font-size: 0.75rem; padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SLAJD 1: INTRO -->
+    <div class="slide-container active" id="slide1">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; text-align: center;">
+            <div class="branding-camp" style="margin-bottom: 15px; font-size: 1.1rem; padding: 6px 18px;">Egurrola Dance Studio</div>
+            <div style="font-size: clamp(3rem, 6vw, 4.5rem); margin-bottom: 5px;">🚀🎒</div>
+            <h1>Summer Camp 2026</h1>
+            <p class="subtitle">English and Dance Co-op Session!</p>
+            <p class="description" style="max-width: 600px;">
+                Are you ready to move fast, jump high, turn around, speak English and have an incredible time together? Let's warm up!
+            </p>
+        </div>
+
+        <div class="controls">
+            <span class="branding-camp">Egurrola Camp</span>
+            <span class="slide-indicator">Slajd 1 / 4</span>
+            <button class="nav-btn" onclick="nextSlide()">
+                Warm-up! <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SLAJD 2: ROZGRZEWKA -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">
+            <i class="fa-solid fa-fire" style="color: #ff5e1f;"></i> Warm-up & Repeat!
+        </h2>
+        <p class="description" style="margin-top: 0; margin-bottom: 10px;">Powtórzcie ruchy i słówka razem z lektorem zanim zaczmenie grę!</p>
+        
+        <div class="warmup-container">
+            <div class="warmup-grid">
+                <div class="warmup-item">
+                    <span class="warmup-emoji">🤸</span>
+                    <div>
+                        <p class="warmup-text-en">Jump high!</p>
+                        <p class="warmup-text-pl">Skacz wysoko!</p>
+                    </div>
+                </div>
+                <div class="warmup-item">
+                    <span class="warmup-emoji">👏</span>
+                    <div>
+                        <p class="warmup-text-en">Clap!</p>
+                        <p class="warmup-text-pl">Klaśnij!</p>
+                    </div>
+                </div>
+                <div class="warmup-item">
+                    <span class="warmup-emoji">🔄</span>
+                    <div>
+                        <p class="warmup-text-en">Turn around!</p>
+                        <p class="warmup-text-pl">Obróć się!</p>
+                    </div>
+                </div>
+                <div class="warmup-item">
+                    <span class="warmup-emoji">🛑</span>
+                    <div>
+                        <p class="warmup-text-en">Freeze!</p>
+                        <p class="warmup-text-pl">Zatrzymaj się!</p>
+                    </div>
+                </div>
+                <div class="warmup-item">
+                    <span class="warmup-emoji">➡️</span>
+                    <div>
+                        <p class="warmup-text-en">Run fast!</p>
+                        <p class="warmup-text-pl">Biegnij szybko!</p>
+                    </div>
+                </div>
+                <div class="warmup-item">
+                    <span class="warmup-emoji">💃</span>
+                    <div>
+                        <p class="warmup-text-en">Dance!</p>
+                        <p class="warmup-text-pl">Tańcz!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="warmup-illustration">
+                <img alt="Dancing Kids" src="https://static.vecteezy.com/system/resources/thumbnails/065/611/306/small_2x/happy-kids-banner-cartoon-cute-smiling-children-group-happy-childhood-with-playing-jumping-kids-and-sun-rainbow-joyful-kids-summer-kid-camps-preschool-background-vector.jpg" onerror="this.src='https://placehold.co/400x250/180a35/ffffff?text=Egurrola+Camp'">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" onclick="prevSlide()">
+                <i class="fa-solid fa-arrow-left"></i> Wróć
+            </button>
+            <span class="slide-indicator">Slajd 2 / 4</span>
+            <button class="nav-btn" onclick="nextSlide()">
+                Graj! <i class="fa-solid fa-gamepad"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SLAJD 3: QUIZ -->
+    <div class="slide-container" id="slide3">
+        <div class="game-header">
+            <h2 class="slide-title" style="margin-bottom: 0;">
+                <i class="fa-solid fa-puzzle-piece" style="color: #00f2fe;"></i> Move & Say Quiz!
+            </h2>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="reset-btn" onclick="resetGameBoard()">
+                    <i class="fa-solid fa-rotate-right"></i> Reset 🔄
+                </button>
+                <div class="game-stats">
+                    <i class="fa-solid fa-star"></i> Punkty: <span id="reveal-count">0</span> / 6
+                </div>
+            </div>
+        </div>
+        
+        <div class="cards-grid" id="cards-grid"></div>
+
+        <div class="controls">
+            <button class="nav-btn" onclick="prevSlide()">
+                <i class="fa-solid fa-arrow-left"></i> Wróć
+            </button>
+            <span class="slide-indicator">Slajd 3 / 4</span>
+            <button class="nav-btn" onclick="nextSlide()">
+                Koniec <i class="fa-solid fa-flag-checkered"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SLAJD 4: FINISZ -->
+    <div class="slide-container" id="slide4">
+        <div class="success-layout">
+            <div class="branding-camp" style="margin-bottom: 10px;">Jesteście niesamowici!</div>
+            <h1>Świetna robota!</h1>
+            
+            <div class="stars-container">
+                <i class="fa-solid fa-star star-icon" style="animation-delay: 0s;"></i>
+                <i class="fa-solid fa-star star-icon" style="animation-delay: 0.2s;"></i>
+                <i class="fa-solid fa-star star-icon" style="animation-delay: 0.4s;"></i>
+            </div>
+            
+            <p class="subtitle" style="font-size: clamp(1.8rem, 3vw, 2.5rem); color: #ff5e1f;">Wirtualna piątka! 🖐️</p>
+            <p class="description" style="font-size: 1.3rem;">Dziękujemy tancerze! Do zobaczenia na kolejnych zajęciach! ☀️</p>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" onclick="prevSlide()">
+                <i class="fa-solid fa-arrow-left"></i> Wróć do gry
+            </button>
+            <span class="slide-indicator">Slajd 4 / 4</span>
+            <button class="nav-btn" onclick="goToStart()">
+                Od nowa <i class="fa-solid fa-rotate-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const cardsData = [
+            { id: 0, emoji: '🤸', en: 'Jump high!', pl: 'Skacz wysoko!' },
+            { id: 1, emoji: '👏', en: 'Clap!', pl: 'Klaśnij!' },
+            { id: 2, emoji: '🔄', en: 'Turn around!', pl: 'Obróć się!' },
+            { id: 3, emoji: '🛑', en: 'Freeze!', pl: 'Zatrzymaj się!' },
+            { id: 4, emoji: '➡️', en: 'Run fast!', pl: 'Biegnij szybko!' },
+            { id: 5, emoji: '💃', en: 'Dance!', pl: 'Tańcz!' }
+        ];
+
+        let currentSlideIndex = 1;
+        const totalSlides = 4;
+        let solvedCount = 0;
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function playChimeSound(type = 'success') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'success') {
+                    const osc1 = ctx.createOscillator();
+                    const gain1 = ctx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(392.00, ctx.currentTime);
+                    gain1.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+                    osc1.connect(gain1); gain1.connect(ctx.destination);
+                    osc1.start(); osc1.stop(ctx.currentTime + 0.25);
+
+                    setTimeout(() => {
+                        const osc2 = ctx.createOscillator();
+                        const gain2 = ctx.createGain();
+                        osc2.type = 'sine';
+                        osc2.frequency.setValueAtTime(523.25, ctx.currentTime);
+                        gain2.gain.setValueAtTime(0.12, ctx.currentTime);
+                        gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                        osc2.connect(gain2); gain2.connect(ctx.destination);
+                        osc2.start(); osc2.stop(ctx.currentTime + 0.35);
+                    }, 80);
+                } else if (type === 'wrong') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150.00, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(80.00, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'reset') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(450.00, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(150.00, ctx.currentTime + 0.35);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'slide') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440.00, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 0.1);
+                }
+            } catch (e) { console.log("Audio block."); }
+        }
+
+        function showSlide(index) {
+            document.querySelectorAll('.slide-container').forEach(slide => slide.classList.remove('active'));
+            document.getElementById('slide' + index).classList.add('active');
+            currentSlideIndex = index;
+            playChimeSound('slide');
+        }
+
+        function nextSlide() { if (currentSlideIndex < totalSlides) showSlide(currentSlideIndex + 1); }
+        function prevSlide() { if (currentSlideIndex > 1) showSlide(currentSlideIndex - 1); }
+        function goToStart() { resetGameBoard(); showSlide(1); }
+
+        function generateQuizOptions(correctCardId) {
+            const correctText = cardsData[correctCardId].pl;
+            const wrongOptionsPool = cardsData.filter(item => item.id !== correctCardId).map(item => item.pl);
+            const wrongText = wrongOptionsPool[Math.floor(Math.random() * wrongOptionsPool.length)];
+            const isCorrectA = Math.random() > 0.5;
+            
+            return {
+                optionA: isCorrectA ? correctText : wrongText,
+                optionB: isCorrectA ? wrongText : correctText,
+                correctLetter: isCorrectA ? 'A' : 'B'
+            };
+        }
+
+        function createBoard() {
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+            solvedCount = 0;
+            updateCounter();
+
+            const shuffledCards = shuffle([...cardsData]);
+
+            shuffledCards.forEach((item) => {
+                const quiz = generateQuizOptions(item.id);
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.solved = 'false';
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <i class="fa-solid fa-circle-question"></i>
+                            <span>Tap to solve</span>
+                        </div>
+                        <div class="card-back" id="back-${item.id}">
+                            <div class="emoji-header">
+                                <span class="emoji">${item.emoji}</span>
+                                <span class="word-en">${item.en}</span>
+                            </div>
+                            <div class="quiz-options">
+                                <button class="quiz-btn" data-letter="A" onclick="checkAnswer(event, ${item.id}, 'A', '${quiz.correctLetter}')">
+                                    <strong>A:</strong> ${quiz.optionA}
+                                </button>
+                                <button class="quiz-btn" data-letter="B" onclick="checkAnswer(event, ${item.id}, 'B', '${quiz.correctLetter}')">
+                                    <strong>B:</strong> ${quiz.optionB}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', function() {
+                    const inner = this.querySelector('.card-inner');
+                    if (!inner.classList.contains('flipped')) {
+                        inner.classList.add('flipped');
+                        playChimeSound('slide');
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        window.checkAnswer = function(event, cardId, chosenLetter, correctLetter) {
+            event.stopPropagation();
+            const cardBack = document.getElementById(`back-${cardId}`);
+            const card = cardBack.closest('.card');
+            
+            if (card.dataset.solved === 'true') return;
+
+            const clickedBtn = event.currentTarget;
+            const buttons = cardBack.querySelectorAll('.quiz-btn');
+
+            if (chosenLetter === correctLetter) {
+                playChimeSound('success');
+                clickedBtn.classList.add('correct');
+                cardBack.classList.add('correct-bg');
+                card.dataset.solved = 'true';
+                
+                buttons.forEach(btn => {
+                    btn.disabled = true;
+                    if (btn !== clickedBtn) btn.classList.add('faded');
+                });
+
+                solvedCount++;
+                updateCounter();
+            } else {
+                playChimeSound('wrong');
+                clickedBtn.classList.add('wrong');
+                clickedBtn.disabled = true;
+            }
+        };
+
+        function updateCounter() { document.getElementById('reveal-count').innerText = solvedCount; }
+
+        function resetGameBoard() {
+            const grid = document.getElementById('cards-grid');
+            grid.classList.add('shuffling-animation');
+            playChimeSound('reset');
+            setTimeout(() => {
+                createBoard();
+                grid.classList.remove('shuffling-animation');
+            }, 300);
+        }
+
+        window.onload = function() { createBoard(); };
+    </script>
+</body>
+</html>
